@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LAGGS Bible Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #C9A84C; --gold-light: #F0D080; --deep: #0D1B2A; --navy: #162032;
+      --card: #1C2B3A; --border: #2A3F54; --text: #EAE6DC; --muted: #8A9BB0;
+      --green: #2ECC71; --red: #E74C3C; --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--deep); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    header { width: 100%; background: var(--navy); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-family: 'Cinzel', serif; font-size: 1.2rem; color: var(--gold); letter-spacing: 2px; }
+    .logo span { color: var(--text); font-weight: 400; font-size: 0.75rem; display: block; letter-spacing: 3px; }
+    #user-info { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+    #user-info strong { color: var(--text); }
+    #logout-btn { background: none; border: 1px solid var(--border); color: var(--muted); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; transition: all 0.2s; }
+    #logout-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .page { display: none; width: 100%; max-width: 560px; padding: 40px 20px; }
+    .page.active { display: flex; flex-direction: column; align-items: center; }
+    .auth-logo { font-family: 'Cinzel', serif; font-size: 2.4rem; color: var(--gold); letter-spacing: 4px; margin-bottom: 4px; text-align: center; }
+    .auth-subtitle { color: var(--muted); font-size: 0.85rem; letter-spacing: 2px; text-align: center; margin-bottom: 36px; }
+    .tabs { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 28px; width: 100%; }
+    .tab-btn { flex: 1; background: none; border: none; color: var(--muted); padding: 10px; cursor: pointer; font-size: 0.88rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .tab-btn.active { background: var(--gold); color: var(--deep); font-weight: 600; }
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 100%; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    input { width: 100%; background: var(--deep); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
+    input:focus { outline: none; border-color: var(--gold); }
+    .btn-primary { width: 100%; background: var(--gold); color: var(--deep); border: none; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; font-family: 'Cinzel', serif; letter-spacing: 1px; cursor: pointer; transition: background 0.2s; margin-top: 4px; }
+    .btn-primary:hover { background: var(--gold-light); }
+    .error-msg { color: var(--red); font-size: 0.82rem; margin-top: 12px; text-align: center; min-height: 20px; }
+    .home-hero { text-align: center; margin-bottom: 28px; }
+    .home-hero h1 { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--gold); margin-bottom: 6px; }
+    .home-hero p { color: var(--muted); font-size: 0.88rem; }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }
+    .menu-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 18px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 16px; }
+    .menu-card:hover { border-color: var(--gold); transform: translateX(2px); }
+    .menu-card .icon { font-size: 1.8rem; flex-shrink: 0; }
+    .menu-card h3 { font-size: 0.95rem; color: var(--text); font-weight: 600; margin-bottom: 2px; }
+    .menu-card p { font-size: 0.75rem; color: var(--muted); }
+    .cat-badge { font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; letter-spacing: 0.5px; }
+    .cat-ot { background: rgba(201,168,76,0.15); color: var(--gold); }
+    .cat-nt { background: rgba(46,204,113,0.12); color: var(--green); }
+    .cat-ang { background: rgba(100,149,237,0.15); color: #6495ED; }
+    .utility-row { display: flex; gap: 12px; width: 100%; margin-top: 4px; }
+    .utility-card { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .utility-card:hover { border-color: var(--gold); }
+    .utility-card .icon { font-size: 1.4rem; margin-bottom: 6px; }
+    .utility-card h3 { font-size: 0.82rem; color: var(--text); }
+    .quiz-header { width: 100%; margin-bottom: 24px; }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .q-counter { font-size: 0.8rem; color: var(--muted); }
+    .score-badge { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 4px 14px; font-size: 0.82rem; }
+    .score-badge span { color: var(--gold); font-weight: 700; }
+    .progress-bar { height: 4px; background: var(--border); border-radius: 2px; }
+    .progress-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.4s ease; }
+    .cat-label { font-size: 0.7rem; letter-spacing: 1px; font-weight: 600; margin-bottom: 16px; padding: 3px 10px; border-radius: 10px; display: inline-block; }
+    .question-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; width: 100%; margin-bottom: 20px; }
+    .q-ref { font-size: 0.75rem; color: var(--gold); letter-spacing: 1px; margin-bottom: 10px; }
+    .q-text { font-size: 1rem; line-height: 1.6; }
+    .options { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .option-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 14px 18px; border-radius: 10px; text-align: left; cursor: pointer; font-size: 0.88rem; font-family: 'Inter', sans-serif; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+    .option-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .option-btn.correct { border-color: var(--green); background: rgba(46,204,113,0.1); color: var(--green); }
+    .option-btn.wrong { border-color: var(--red); background: rgba(231,76,60,0.1); color: var(--red); }
+    .option-btn:disabled { cursor: not-allowed; }
+    .opt-label { width: 26px; height: 26px; border-radius: 50%; background: var(--deep); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0; }
+    .feedback-box { width: 100%; padding: 14px 18px; border-radius: 10px; font-size: 0.85rem; line-height: 1.5; margin-bottom: 16px; display: none; }
+    .feedback-box.correct { background: rgba(46,204,113,0.1); border: 1px solid var(--green); color: var(--green); }
+    .feedback-box.wrong { background: rgba(231,76,60,0.1); border: 1px solid var(--red); color: var(--red); }
+    .btn-next { width: 100%; background: var(--gold); color: var(--deep); border: none; padding: 13px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; font-family: 'Cinzel', serif; letter-spacing: 1px; cursor: pointer; transition: background 0.2s; display: none; }
+    .btn-next:hover { background: var(--gold-light); }
+    .result-circle { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px auto 28px; }
+    .result-circle .big { font-family: 'Cinzel', serif; font-size: 2.2rem; color: var(--gold); line-height: 1; }
+    .result-circle .small { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .result-msg { font-family: 'Cinzel', serif; font-size: 1.2rem; text-align: center; margin-bottom: 8px; }
+    .result-sub { color: var(--muted); font-size: 0.84rem; text-align: center; margin-bottom: 32px; }
+    .result-actions { display: flex; gap: 12px; width: 100%; }
+    .btn-outline { flex: 1; background: none; border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .lb-row { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; width: 100%; }
+    .lb-rank { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold); width: 28px; }
+    .lb-name { flex: 1; font-size: 0.9rem; }
+    .lb-score { font-weight: 700; color: var(--gold); font-size: 0.9rem; }
+    .lb-row.me { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+    .back-btn { align-self: flex-start; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; margin-bottom: 20px; padding: 0; }
+    .back-btn:hover { color: var(--gold); }
+    .section-title { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); margin-bottom: 20px; width: 100%; }
+    .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 40px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) { .auth-logo { font-size: 1.9rem; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LAGGS <span>BIBLE QUIZ</span></div>
+  <div id="user-info" style="display:none">
+    Welcome, <strong id="display-name"></strong>
+    <button id="logout-btn">Sign out</button>
+  </div>
+</header>
+
+<!-- AUTH PAGE -->
+<div class="page active" id="page-auth">
+  <div class="auth-logo">LAGGS</div>
+  <div class="auth-subtitle">BIBLE QUIZ PLATFORM</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+    <button class="tab-btn" onclick="switchTab('register')">Register</button>
+  </div>
+  <div class="form-card">
+    <div id="form-login">
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••"/></div>
+      <button class="btn-primary" onclick="doLogin()">SIGN IN</button>
+    </div>
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="e.g. Chidi Okafor"/></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Min. 6 characters"/></div>
+      <button class="btn-primary" onclick="doRegister()">CREATE ACCOUNT</button>
+    </div>
+    <div class="error-msg" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page" id="page-home">
+  <div class="home-hero">
+    <h1>Welcome Back 🙏</h1>
+    <p>Choose a category to begin your quiz</p>
+  </div>
+  <div style="font-size:0.72rem;color:var(--muted);letter-spacing:1.5px;text-align:center;margin-bottom:14px">SELECT QUIZ CATEGORY</div>
+  <div class="menu-grid">
+    <div class="menu-card" onclick="startQuiz('ot')">
+      <div class="icon">📜</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <h3>Old Testament</h3>
+          <span class="cat-badge cat-ot">O.T.</span>
+        </div>
+        <p>Hosea Chapters 1 – 10 &nbsp;·&nbsp; 50 questions</p>
+      </div>
+    </div>
+    <div class="menu-card" onclick="startQuiz('nt')">
+      <div class="icon">✝️</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <h3>New Testament</h3>
+          <span class="cat-badge cat-nt">N.T.</span>
+        </div>
+        <p>Romans Chapters 1 – 10 &nbsp;·&nbsp; 50 questions</p>
+      </div>
+    </div>
+    <div class="menu-card" onclick="startQuiz('ang')">
+      <div class="icon">⛪</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <h3>Anglicanism</h3>
+          <span class="cat-badge cat-ang">ANG</span>
+        </div>
+        <p>Anglican faith &amp; practice &nbsp;·&nbsp; 50 questions</p>
+      </div>
+    </div>
+    <div class="menu-card" onclick="startQuiz('all')" style="border-style:dashed">
+      <div class="icon">🎲</div>
+      <div>
+        <h3>Mixed Challenge</h3>
+        <p>Random from all three categories &nbsp;·&nbsp; 10 questions</p>
+      </div>
+    </div>
+  </div>
+  <div class="utility-row">
+    <div class="utility-card" onclick="showPage('page-leaderboard'); loadLeaderboard()">
+      <div class="icon">🏆</div><h3>Leaderboard</h3>
+    </div>
+    <div class="utility-card" onclick="loadHistory()">
+      <div class="icon">📊</div><h3>My Scores</h3>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="page" id="page-quiz">
+  <div class="quiz-header">
+    <div class="quiz-meta">
+      <span class="q-counter" id="q-counter">Question 1 of 10</span>
+      <span class="score-badge">Score: <span id="live-score">0</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:2%"></div></div>
+  </div>
+  <div id="cat-label-display" class="cat-label cat-ot" style="margin-bottom:16px"></div>
+  <div class="question-card">
+    <div class="q-ref" id="q-ref"></div>
+    <div class="q-text" id="q-text">Loading...</div>
+  </div>
+  <div class="options" id="options"></div>
+  <div class="feedback-box" id="feedback"></div>
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">NEXT QUESTION →</button>
+</div>
+
+<!-- RESULTS PAGE -->
+<div class="page" id="page-results">
+  <div class="result-circle">
+    <div class="big" id="res-score">0</div>
+    <div class="small" id="res-total">out of 10</div>
+  </div>
+  <div class="result-msg" id="res-msg">Well done!</div>
+  <div class="result-sub" id="res-sub">Keep studying the Word.</div>
+  <div class="result-actions">
+    <button class="btn-outline" onclick="showPage('page-home')">🏠 Home</button>
+    <button class="btn-primary" style="flex:1" id="play-again-btn">PLAY AGAIN</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div class="page" id="page-leaderboard">
+  <button class="back-btn" onclick="showPage('page-home')">← Back</button>
+  <div class="section-title">🏆 Leaderboard</div>
+  <div id="lb-list" style="width:100%"><div class="spinner"></div></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+  <button class="back-btn" onclick="showPage('page-home')">← Back</button>
+  <div class="section-title">📊 My Past Scores</div>
+  <div id="history-list" style="width:100%"><div class="spinner"></div></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+         signOut, onAuthStateChanged, updateProfile }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query,
+         orderBy, limit, where, serverTimestamp, doc, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAU3jB6FVZQ9nnxe97JPADRt1MfwkML5TM",
+  authDomain: "laggs-bible-quiz-app.firebaseapp.com",
+  projectId: "laggs-bible-quiz-app",
+  storageBucket: "laggs-bible-quiz-app.firebasestorage.app",
+  messagingSenderId: "521924878769",
+  appId: "1:521924878769:web:a5407a6dac66dce8b1dd90",
+  measurementId: "G-BZK5WHW5HH"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ════════════════════════════════════════════════
+//  QUESTION BANK  —  150 questions across 3 categories
+// ════════════════════════════════════════════════
+
+const QUESTIONS = {
+
+// ── OLD TESTAMENT: HOSEA 1-10 (50 questions) ──
+ot: [
+  { ref:"Hosea 1:1", q:"During whose reign(s) did Hosea prophesy? Which king is NOT listed?", opts:["Uzziah","Jeroboam","Ahab","Hezekiah"], ans:2 },
+  { ref:"Hosea 1:2", q:"What unusual command did God give Hosea as the very beginning of his ministry?", opts:["Fast for 40 days","Take a wife of harlotry","Go to Nineveh","Build an altar"], ans:1 },
+  { ref:"Hosea 1:3", q:"What was the name of Hosea's wife?", opts:["Miriam","Gomer","Ruth","Rahab"], ans:1 },
+  { ref:"Hosea 1:4", q:"What was the name of Hosea's first son?", opts:["Lo-Ammi","Lo-Ruhamah","Jezreel","Ammon"], ans:2 },
+  { ref:"Hosea 1:4", q:"God said He would avenge the blood of Jezreel on the house of ___.", opts:["Ahab","Jehu","Baasha","Omri"], ans:1 },
+  { ref:"Hosea 1:6", q:"The name Lo-Ruhamah means:", opts:["Not my people","Not loved / No mercy","Scattered","Forsaken"], ans:1 },
+  { ref:"Hosea 1:9", q:"The name Lo-Ammi means:", opts:["Not loved","Not my people","Scattered","No peace"], ans:1 },
+  { ref:"Hosea 1:10", q:"God promised that the Israelites, though called 'not my people,' would one day be called 'sons of the ___.'", opts:["Covenant","Promise","Living God","Most High"], ans:2 },
+  { ref:"Hosea 1:11", q:"In Hosea 1:11, Judah and Israel would be reunited under one ___.", opts:["Priest","Prophet","King","Head"], ans:3 },
+  { ref:"Hosea 2:2", q:"God tells Israel to rebuke their mother because she is not His ___ and He is not her ___.", opts:["Servant / master","Wife / husband","Child / father","Bride / king"], ans:1 },
+  { ref:"Hosea 2:5", q:"Israel (as the unfaithful wife) said she would go after her lovers who gave her bread, water, wool, linen, oil and ___.", opts:["Silver","Drink","Gold","Grain"], ans:3 },
+  { ref:"Hosea 2:8", q:"Israel did not know that it was God who gave her grain, new wine and oil, and who lavished on her silver and ___.", opts:["Peace","Land","Gold","Cattle"], ans:2 },
+  { ref:"Hosea 2:14", q:"God says He will allure Israel and lead her into the ___.", opts:["Temple","Wilderness","Promised Land","Valley"], ans:1 },
+  { ref:"Hosea 2:15", q:"God will give Israel the Valley of Achor as a door of ___.", opts:["Judgment","Return","Hope","Peace"], ans:2 },
+  { ref:"Hosea 2:16", q:"In that day Israel will call God 'My ___' and no longer 'My master (Baali).'", opts:["Father","Husband (Ishi)","King","Shepherd"], ans:1 },
+  { ref:"Hosea 2:18", q:"In the covenant of restoration, God will make a covenant with the beasts of the field, birds and ___.", opts:["Fish of the sea","Creeping things","Reptiles","Insects"], ans:0 },
+  { ref:"Hosea 2:19", q:"God says He will betroth Israel to Himself in righteousness, justice, lovingkindness and ___.", opts:["Holiness","Compassion","Truth","All of the above"], ans:3 },
+  { ref:"Hosea 3:1", q:"God told Hosea to go again and love a woman loved by another who is an adulteress, just as God loves the ___.", opts:["Gentiles","Nations","Israelites","Sinners"], ans:2 },
+  { ref:"Hosea 3:2", q:"How much did Hosea pay to redeem his wife?", opts:["30 pieces of silver","15 shekels of silver and some barley","50 shekels","20 pieces of silver and wheat"], ans:1 },
+  { ref:"Hosea 3:4", q:"For many days Israel would be without king, prince, sacrifice, sacred pillar, ephod or ___.", opts:["Prophet","Temple","Teraphim (household idols)","Priest"], ans:2 },
+  { ref:"Hosea 3:5", q:"Afterward, Israel will return and seek the LORD and ___ their king.", opts:["Solomon","Moses","David","Samuel"], ans:2 },
+  { ref:"Hosea 4:1", q:"In Hosea 4:1, God says there is no ___, no kindness and no knowledge of God in the land.", opts:["Peace","Faithfulness","Justice","Worship"], ans:1 },
+  { ref:"Hosea 4:2", q:"Which sin is NOT listed in Hosea 4:2?", opts:["Swearing","Murder","Idolatry","Stealing"], ans:2 },
+  { ref:"Hosea 4:6", q:"'My people are destroyed for lack of ___.'", opts:["Faith","Wisdom","Knowledge","Vision"], ans:2 },
+  { ref:"Hosea 4:7", q:"As the priests increased, so they sinned against God; He will change their ___ into shame.", opts:["Robes","Glory","Offerings","Altars"], ans:1 },
+  { ref:"Hosea 4:11", q:"Harlotry, wine and new wine take away the ___ of My people.", opts:["Strength","Heart","Understanding","Joy"], ans:1 },
+  { ref:"Hosea 4:15", q:"God warns Israel not to let Judah become guilty. 'Do not go up to ___; do not swear by the LORD.'", opts:["Bethel","Gilgal","Samaria","Shechem"], ans:1 },
+  { ref:"Hosea 4:16", q:"Israel is stubborn like a stubborn ___; can the LORD now pasture them like a lamb?", opts:["Donkey","Ox","Heifer","Goat"], ans:2 },
+  { ref:"Hosea 4:17", q:"'Ephraim is joined to idols; let him ___.'", opts:["Repent","Alone","Be judged","Be warned"], ans:1 },
+  { ref:"Hosea 5:1", q:"Hosea 5:1 issues a warning to the priests, the house of Israel and the house of the ___.", opts:["Levites","King","Elders","Prophets"], ans:1 },
+  { ref:"Hosea 5:4", q:"Their deeds will not allow them to return to their God for the spirit of ___ is within them.", opts:["Pride","Rebellion","Harlotry","Idolatry"], ans:2 },
+  { ref:"Hosea 5:6", q:"Israel will seek the LORD with flocks and herds but will not ___ Him.", opts:["Find","Please","Know","See"], ans:0 },
+  { ref:"Hosea 5:10", q:"God compares the princes of Judah to those who move boundary ___.", opts:["Stones","Markers","Fences","Gates"], ans:0 },
+  { ref:"Hosea 5:13", q:"When Ephraim saw his sickness, he went to ___ and sent to King Jareb.", opts:["Egypt","Assyria","Babylon","Syria"], ans:1 },
+  { ref:"Hosea 5:14", q:"God says He will be like a ___ to Ephraim and like a young lion to Judah.", opts:["Bear","Wolf","Lion","Leopard"], ans:2 },
+  { ref:"Hosea 5:15", q:"God says He will go away and return to His place until Israel acknowledges their ___ and seeks His face.", opts:["Sin","Guilt","Idols","Shame"], ans:1 },
+  { ref:"Hosea 6:1", q:"'Come, let us return to the LORD; for He has torn but He will ___ us.'", opts:["Forgive","Heal","Restore","Redeem"], ans:1 },
+  { ref:"Hosea 6:2", q:"'After two days He will revive us; on the ___ day He will raise us up that we may live before Him.'", opts:["Third","Seventh","Fourth","Fifth"], ans:0 },
+  { ref:"Hosea 6:3", q:"God's going forth is as certain as the ___.", opts:["Sun","Dawn","Morning","Rain"], ans:2 },
+  { ref:"Hosea 6:4", q:"God asks what shall He do with Ephraim and Judah since their loyalty is like a morning cloud and like the early ___.", opts:["Rain","Dew","Mist","Frost"], ans:1 },
+  { ref:"Hosea 6:6", q:"'For I desire ___ not sacrifice, and the knowledge of God rather than burnt offerings.'", opts:["Justice","Mercy / lovingkindness","Obedience","Worship"], ans:1 },
+  { ref:"Hosea 6:7", q:"Like ___, they have transgressed the covenant and dealt treacherously against God.", opts:["Cain","Adam","Israel","Saul"], ans:1 },
+  { ref:"Hosea 7:4", q:"The people of Ephraim are all ___, like an oven heated by the baker.", ans:0, opts:["Adulterers","Liars","Idolaters","Rebels"] },
+  { ref:"Hosea 7:8", q:"'Ephraim mixes himself with the peoples; Ephraim is a ___ not turned.'", opts:["Pot","Vessel","Cake","Bread"], ans:2 },
+  { ref:"Hosea 7:11", q:"Ephraim is described as a silly ___ without sense.", opts:["Sheep","Dove","Lamb","Goat"], ans:1 },
+  { ref:"Hosea 7:14", q:"Israel did not cry to God from the heart but wailed on their ___.", opts:["Knees","Faces","Beds","Altars"], ans:2 },
+  { ref:"Hosea 8:1", q:"'Set the trumpet to your lips! One like an ___ is over the house of the LORD.'", opts:["Enemy","Eagle","Intruder","Army"], ans:1 },
+  { ref:"Hosea 8:4", q:"They set up kings but not by God; they made princes but God did not know it. With their silver and gold they made ___ for themselves.", opts:["Temples","Idols","Altars","Thrones"], ans:1 },
+  { ref:"Hosea 8:7", q:"'For they sow the wind, and they reap the ___.'", opts:["Storm","Whirlwind","Flood","Fire"], ans:1 },
+  { ref:"Hosea 9:10", q:"God found Israel like ___ in the wilderness; like the first fruit on the fig tree.", opts:["Manna","Grapes","Water","Honey"], ans:1 },
+  { ref:"Hosea 10:1", q:"Israel is a ___ vine; he produces fruit for himself.", opts:["Fruitless","Luxuriant / spreading","Wild","Barren"], ans:1 },
+  { ref:"Hosea 10:8", q:"The people will say to the mountains, '___ us' and to the hills, 'Fall on us.'", opts:["Hide","Cover","Save","Protect"], ans:0 },
+  { ref:"Hosea 10:12", q:"'Sow for yourselves righteousness, reap the fruit of unfailing love, and break up your ___ ground.'", opts:["Dry","Hard","Fallow","Barren"], ans:2 },
+  { ref:"Hosea 10:13", q:"Israel has plowed wickedness, reaped injustice, and eaten the fruit of ___.", opts:["Sin","Lies","Rebellion","Idolatry"], ans:1 },
+  { ref:"Hosea 10:14", q:"A tumult will arise among Israel's people and all her ___ will be destroyed.", opts:["Altars","Fortresses","Idols","Temples"], ans:1 },
+],
+
+// ── NEW TESTAMENT: ROMANS 1-10 (50 questions) ──
+nt: [
+  { ref:"Romans 1:1", q:"Paul introduces himself as a servant of Jesus Christ, called to be an ___ and set apart for the gospel.", opts:["Elder","Apostle","Prophet","Teacher"], ans:1 },
+  { ref:"Romans 1:3", q:"The gospel concerns God's Son, who was descended from ___ according to the flesh.", opts:["Abraham","Isaac","Jacob","David"], ans:3 },
+  { ref:"Romans 1:4", q:"Jesus was declared to be the Son of God with power by His resurrection, according to the Spirit of ___.", opts:["Truth","Holiness","Life","Power"], ans:1 },
+  { ref:"Romans 1:7", q:"Paul addresses his letter to all in Rome who are loved by God and called to be ___.", opts:["Disciples","Saints","Servants","Believers"], ans:1 },
+  { ref:"Romans 1:16", q:"Paul says he is not ashamed of the gospel because it is the power of God for salvation to everyone who ___.", opts:["Repents","Prays","Believes","Obeys"], ans:2 },
+  { ref:"Romans 1:17", q:"'For in the gospel the righteousness of God is revealed — a righteousness that is by faith from first to last, as it is written: The righteous will live by ___.'", opts:["Grace","Works","Faith","Truth"], ans:2 },
+  { ref:"Romans 1:20", q:"God's invisible qualities — eternal power and divine nature — have been clearly seen since creation through what He has made, leaving people without ___.", opts:["Faith","Hope","Excuse","Knowledge"], ans:2 },
+  { ref:"Romans 1:24", q:"Because they worshipped created things, God gave them over to the sinful desires of their hearts for the ___ of their bodies.", opts:["Destruction","Degrading","Punishment","Corruption"], ans:1 },
+  { ref:"Romans 1:26", q:"God gave people over to ___ passions when they exchanged natural relations for unnatural ones.", opts:["Sinful","Shameful","Evil","Lustful"], ans:1 },
+  { ref:"Romans 2:1", q:"Paul says whoever passes ___ on someone else is without excuse because they do the same things.", opts:["Judgment","Criticism","Sentence","Condemnation"], ans:0 },
+  { ref:"Romans 2:4", q:"God's ___ leads people to repentance.", opts:["Wrath","Justice","Kindness","Law"], ans:2 },
+  { ref:"Romans 2:6", q:"God will repay each person according to what they have ___.", opts:["Believed","Said","Done","Prayed"], ans:2 },
+  { ref:"Romans 2:11", q:"'For God does not show ___.'", opts:["Partiality / favouritism","Mercy","Anger","Weakness"], ans:0 },
+  { ref:"Romans 2:15", q:"Gentiles who do not have the law show its requirements written on their ___.", opts:["Minds","Souls","Hearts","Lives"], ans:2 },
+  { ref:"Romans 2:29", q:"True circumcision is of the heart, by the ___, not by the written code.", opts:["Law","Faith","Spirit","Grace"], ans:2 },
+  { ref:"Romans 3:4", q:"'Let God be ___ and every human being a liar.'", opts:["Praised","True","Just","Holy"], ans:1 },
+  { ref:"Romans 3:10", q:"'As it is written: There is no one ___, not even one.'", opts:["Perfect","Holy","Righteous","Sinless"], ans:2 },
+  { ref:"Romans 3:20", q:"By the works of the law no one will be declared righteous; through the law we become ___ of sin.", opts:["Aware","Convicted","Conscious","Guilty"], ans:2 },
+  { ref:"Romans 3:23", q:"'For all have sinned and fall short of the ___ of God.'", opts:["Law","Holiness","Love","Glory"], ans:3 },
+  { ref:"Romans 3:24", q:"People are justified freely by His grace through the ___ that came by Christ Jesus.", opts:["Faith","Mercy","Redemption","Blood"], ans:2 },
+  { ref:"Romans 3:28", q:"Paul concludes that a person is justified by ___ apart from works of the law.", opts:["Grace","Faith","Love","Prayer"], ans:1 },
+  { ref:"Romans 4:3", q:"What did Scripture say Abraham did and it was credited to him as righteousness?", opts:["Obeyed God","Believed God","Offered sacrifice","Left his homeland"], ans:1 },
+  { ref:"Romans 4:5", q:"To the one who does not work but trusts God who justifies the ___, faith is credited as righteousness.", opts:["Humble","Sinner","Ungodly","Repentant"], ans:2 },
+  { ref:"Romans 4:11", q:"Abraham received circumcision as a seal of the righteousness that he had by faith while he was still ___.", opts:["A Gentile","Uncircumcised","In Haran","Young"], ans:1 },
+  { ref:"Romans 4:17", q:"Abraham is the father of many nations before God, who gives life to the dead and calls into being things that ___.", opts:["Are hidden","Do not exist","Are promised","Are future"], ans:1 },
+  { ref:"Romans 4:20", q:"Abraham did not waver through unbelief regarding the promise of God but was strengthened in faith and gave ___ to God.", opts:["Thanks","Praise","Glory","Worship"], ans:2 },
+  { ref:"Romans 5:1", q:"Since we have been justified through faith we have ___ with God through our Lord Jesus Christ.", opts:["Life","Joy","Peace","Fellowship"], ans:2 },
+  { ref:"Romans 5:3", q:"Paul says we glory in our ___, knowing that suffering produces perseverance.", opts:["Weakness","Trials","Sufferings","Failures"], ans:2 },
+  { ref:"Romans 5:5", q:"Hope does not put us to shame because God's love has been poured out into our hearts through the ___ given to us.", opts:["Word","Holy Spirit","Gospel","Faith"], ans:1 },
+  { ref:"Romans 5:8", q:"'But God demonstrates His own love for us in this: While we were still ___, Christ died for us.'", opts:["Lost","Weak","Sinners","Enemies"], ans:2 },
+  { ref:"Romans 5:10", q:"We were reconciled to God through the ___ of His Son.", opts:["Blood","Life","Death","Resurrection"], ans:2 },
+  { ref:"Romans 5:12", q:"Sin entered the world through one man and ___ through sin, spreading to all people.", opts:["Curse","Death","Judgment","Suffering"], ans:1 },
+  { ref:"Romans 5:17", q:"Those who receive God's grace and gift of righteousness will reign in ___ through Jesus Christ.", opts:["Heaven","Eternity","Life","Glory"], ans:2 },
+  { ref:"Romans 5:20", q:"Where sin increased, ___ increased all the more.", opts:["Faith","Grace","Mercy","Hope"], ans:1 },
+  { ref:"Romans 6:4", q:"We were buried with Christ through baptism into death so that we may live a ___ life.", opts:["Holy","Righteous","New","Spiritual"], ans:2 },
+  { ref:"Romans 6:6", q:"Our old self was crucified with Him so that the body of sin might be ___ and we should no longer be slaves to sin.", opts:["Defeated","Destroyed","Done away with","Removed"], ans:2 },
+  { ref:"Romans 6:11", q:"Count yourselves ___ to sin but alive to God in Christ Jesus.", opts:["Dead","Free","Lost","Opposed"], ans:0 },
+  { ref:"Romans 6:14", q:"'For sin shall no longer be your master, because you are not under ___ but under grace.'", opts:["Sin","Condemnation","The law","The flesh"], ans:2 },
+  { ref:"Romans 6:23", q:"'For the wages of sin is ___, but the gift of God is eternal life in Christ Jesus our Lord.'", opts:["Judgment","Destruction","Death","Punishment"], ans:2 },
+  { ref:"Romans 7:7", q:"Paul says he would not have known what ___ was except through the law.", opts:["Sin","Envy","Coveting","Lust"], ans:2 },
+  { ref:"Romans 7:12", q:"Paul says the law is ___ and the commandment is holy, righteous and good.", opts:["Perfect","Holy","True","Spiritual"], ans:1 },
+  { ref:"Romans 7:18", q:"Paul says he has the desire to do what is good but he cannot ___ it out.", opts:["Work","Carry","Figure","See"], ans:0 },
+  { ref:"Romans 7:24", q:"Paul cries out 'What a wretched man I am! Who will rescue me from this body that is subject to ___?'", opts:["Sin","Weakness","Death","Temptation"], ans:2 },
+  { ref:"Romans 8:1", q:"'There is now no ___ for those who are in Christ Jesus.'", opts:["Fear","Death","Condemnation","Judgment"], ans:2 },
+  { ref:"Romans 8:11", q:"The Spirit who raised Jesus from the dead will also give ___ to our mortal bodies through His Spirit.", opts:["Strength","Life","Power","Healing"], ans:1 },
+  { ref:"Romans 8:14", q:"Those who are led by the Spirit of God are ___ of God.", opts:["Children","Servants","Heirs","Friends"], ans:0 },
+  { ref:"Romans 8:28", q:"'And we know that in all things God works for the good of those who love Him, who have been called according to His ___.'", opts:["Will","Plan","Purpose","Grace"], ans:2 },
+  { ref:"Romans 8:37", q:"'In all these things we are more than ___ through Him who loved us.'", opts:["Conquerors","Victors","Overcomers","Blessed"], ans:0 },
+  { ref:"Romans 8:38-39", q:"Paul is convinced that neither death nor life, neither angels nor demons, neither the present nor the future will be able to separate us from the ___ of God.", opts:["Peace","Grace","Love","Presence"], ans:2 },
+  { ref:"Romans 9:15", q:"God says to Moses, 'I will have mercy on whom I have mercy, and I will have ___ on whom I have compassion.'", opts:["Compassion","Grace","Pity","Mercy"], ans:0 },
+  { ref:"Romans 9:16", q:"Salvation does not depend on human desire or effort but on ___.", opts:["Faith","Grace","God's mercy","Election"], ans:2 },
+  { ref:"Romans 9:21", q:"Does not the potter have the right to make from the same lump of clay some pottery for ___ purposes and some for common use?", opts:["Holy","Noble","Sacred","Special"], ans:1 },
+  { ref:"Romans 10:2", q:"Paul testifies that the Israelites are zealous for God but their zeal is not based on ___.", opts:["Truth","Love","Knowledge","Faith"], ans:2 },
+  { ref:"Romans 10:9", q:"'If you declare with your mouth, Jesus is Lord, and believe in your heart that God raised Him from the dead, you will be ___.'", opts:["Forgiven","Saved","Justified","Redeemed"], ans:1 },
+  { ref:"Romans 10:10", q:"'For it is with your heart that you believe and are justified, and it is with your ___ that you profess your faith and are saved.'", opts:["Life","Actions","Mouth","Mind"], ans:2 },
+  { ref:"Romans 10:13", q:"'Everyone who calls on the ___ of the Lord will be saved.'", opts:["Name","Grace","Power","Word"], ans:0 },
+  { ref:"Romans 10:14", q:"How can people call on the one they have not believed in? How can they believe without someone ___?", opts:["Teaching them","Praying for them","Preaching to them","Sending them"], ans:2 },
+  { ref:"Romans 10:17", q:"'Consequently, faith comes from ___ the message, and the message is heard through the word about Christ.'", opts:["Studying","Hearing","Reading","Obeying"], ans:1 },
+],
+
+// ── ANGLICANISM (50 questions) ──
+ang: [
+  { ref:"Anglican History", q:"The Church of England formally broke from the Roman Catholic Church during the reign of which monarch?", opts:["Queen Mary I","King Henry VIII","King Edward VI","Queen Elizabeth I"], ans:1 },
+  { ref:"Anglican History", q:"The 'Supreme Governor' of the Church of England is:", opts:["The Archbishop of Canterbury","The Prime Minister","The British Monarch","The Pope"], ans:2 },
+  { ref:"Anglican History", q:"The Archbishop of Canterbury is considered the spiritual leader of the worldwide Anglican Communion. Who was the first Archbishop?", opts:["Thomas Becket","Theodore of Tarsus","Augustine of Canterbury","Anselm"], ans:2 },
+  { ref:"Anglican History", q:"The Anglican Communion is a fellowship of how many member churches worldwide (approximately)?", opts:["20","42","85","100"], ans:1 },
+  { ref:"Anglican History", q:"The Church of Nigeria (Anglican Communion) is in which province?", opts:["Province of West Africa","Church of Nigeria","Anglican Church of Nigeria","Province of Nigeria"], ans:1 },
+  { ref:"Anglican Formularies", q:"The Thirty-Nine Articles of Religion define Anglican doctrine. In which year were they finalised?", opts:["1534","1563","1611","1662"], ans:1 },
+  { ref:"Anglican Formularies", q:"The Book of Common Prayer was first produced under the direction of which Archbishop?", opts:["Thomas Cranmer","Richard Hooker","Matthew Parker","William Laud"], ans:0 },
+  { ref:"Anglican Formularies", q:"The first Book of Common Prayer was published in:", opts:["1534","1549","1611","1662"], ans:1 },
+  { ref:"Anglican Formularies", q:"The 1662 Book of Common Prayer remains the official prayer book of:", opts:["The Episcopal Church USA","The Church of Nigeria","The Church of England","All Anglican provinces"], ans:2 },
+  { ref:"Anglican Formularies", q:"The 'Three-legged Stool' of Anglicanism refers to Scripture, Tradition and:", opts:["Prayer","Reason","Community","Sacraments"], ans:1 },
+  { ref:"Anglican Worship", q:"How many sacraments does the Anglican Church recognise as dominical (ordained by Christ)?", opts:["Two","Five","Seven","Three"], ans:0 },
+  { ref:"Anglican Worship", q:"The two dominical sacraments of the Anglican Church are:", opts:["Baptism and Confirmation","Baptism and Holy Communion","Communion and Confession","Marriage and Ordination"], ans:1 },
+  { ref:"Anglican Worship", q:"In Anglican liturgy, the Eucharist is also commonly called:", opts:["The Mass only","The Lord's Supper only","Holy Communion or the Lord's Supper","The Divine Liturgy"], ans:2 },
+  { ref:"Anglican Worship", q:"The term 'sursum corda' used in Anglican Communion liturgy means:", opts:["Lord, have mercy","Lift up your hearts","Thanks be to God","Holy, holy, holy"], ans:1 },
+  { ref:"Anglican Worship", q:"The liturgical colours used in Anglican worship: which colour is used during Advent and Lent?", opts:["White","Red","Purple / Violet","Green"], ans:2 },
+  { ref:"Anglican Worship", q:"Which liturgical colour represents the season of Pentecost and ordinary time?", opts:["Green","White","Red","Gold"], ans:0 },
+  { ref:"Anglican Worship", q:"The Nicene Creed is recited in Anglican worship primarily during:", opts:["Morning Prayer","Evening Prayer","Holy Communion","Baptism"], ans:2 },
+  { ref:"Anglican Worship", q:"The Apostles' Creed is traditionally used in which service?", opts:["Holy Communion","Morning and Evening Prayer","Confirmation","Ordination"], ans:1 },
+  { ref:"Anglican Orders", q:"Anglican ordained ministry has three orders. Which of the following is NOT one of them?", opts:["Deacon","Priest","Archbishop","Bishop"], ans:2 },
+  { ref:"Anglican Orders", q:"The process of becoming an ordained minister in the Anglican Church begins with becoming a:", opts:["Priest","Bishop","Deacon","Reader"], ans:2 },
+  { ref:"Anglican Orders", q:"A lay person who is licensed to preach and lead services but is not ordained is called a:", opts:["Verger","Churchwarden","Reader (Licensed Lay Minister)","Acolyte"], ans:2 },
+  { ref:"Anglican Orders", q:"Episcopal ordination in Anglicanism requires the laying on of hands by how many bishops (minimum)?", opts:["One","Two","Three","Four"], ans:2 },
+  { ref:"Anglican Structure", q:"A group of parishes led by a bishop is called a:", opts:["Province","Deanery","Diocese","Chapter"], ans:2 },
+  { ref:"Anglican Structure", q:"A group of dioceses under an Archbishop is called a:", opts:["Synod","Province","Communion","Conference"], ans:1 },
+  { ref:"Anglican Structure", q:"The governing body of the Church of England that includes bishops, clergy and laity is called the:", opts:["Parliament","Church Assembly","General Synod","College of Bishops"], ans:2 },
+  { ref:"Anglican Structure", q:"The person responsible for the day-to-day administration of a cathedral is the:", opts:["Bishop","Dean","Archdeacon","Precentor"], ans:1 },
+  { ref:"Anglican Structure", q:"A churchwarden in an Anglican parish is:", opts:["An ordained deacon","An elected lay officer","An appointed priest","A licensed preacher"], ans:1 },
+  { ref:"Anglican Theology", q:"Anglicanism is often described as a 'via media.' What does 'via media' mean?", opts:["The middle way","The ancient way","The biblical way","The reformed way"], ans:0 },
+  { ref:"Anglican Theology", q:"Which Oxford Movement leader wrote 'Tract 90' arguing that the Thirty-Nine Articles were compatible with Roman Catholic teaching?", opts:["John Keble","E.B. Pusey","John Henry Newman","Charles Gore"], ans:2 },
+  { ref:"Anglican Theology", q:"The Oxford Movement of the 19th century emphasised:", opts:["Evangelical simplicity","Catholic heritage and sacramental theology","Charismatic gifts","Social justice only"], ans:1 },
+  { ref:"Anglican Theology", q:"The Lambeth Conference is a gathering of Anglican bishops held approximately every:", opts:["5 years","10 years","3 years","7 years"], ans:1 },
+  { ref:"Anglican Theology", q:"The Anglican doctrine of the Eucharist rejects transubstantiation (the Roman Catholic view). The Anglican position is best described as:", opts:["Christ is entirely absent","A purely symbolic memorial","A real spiritual presence without defining the exact manner","Identical to Lutheran consubstantiation"], ans:2 },
+  { ref:"Anglican Theology", q:"Which article of the Thirty-Nine Articles addresses the Church?", opts:["Article 19","Article 25","Article 11","Article 39"], ans:0 },
+  { ref:"Anglican Prayer", q:"The phrase 'Common Prayer' in the Book of Common Prayer refers to:", opts:["Simple prayers","Prayer by ordinary people","Corporate public worship by all together","Prayer without ceremony"], ans:2 },
+  { ref:"Anglican Prayer", q:"Morning Prayer in the Anglican tradition is also known by its Latin name:", opts:["Vespers","Compline","Matins","Lauds"], ans:2 },
+  { ref:"Anglican Prayer", q:"Evening Prayer in the Anglican tradition is also known as:", opts:["Matins","Vespers","Compline","None"], ans:1 },
+  { ref:"Anglican Prayer", q:"The Collect is a short prayer in Anglican worship that:", opts:["Confesses sins","Collects the themes of the day's worship","Dismisses the congregation","Gives thanks after communion"], ans:1 },
+  { ref:"Anglican Creeds", q:"How many creeds are formally recognised in Anglican doctrine?", opts:["One","Two","Three","Four"], ans:2 },
+  { ref:"Anglican Creeds", q:"The three creeds recognised by Anglicanism are the Apostles', Nicene and:", opts:["Chalcedonian","Athanasian (Quicunque Vult)","Westminster","Lutheran"], ans:1 },
+  { ref:"Anglican Creeds", q:"The filioque clause in the Nicene Creed states that the Holy Spirit proceeds from the Father and the ___.", opts:["Church","Scripture","Son","Apostles"], ans:2 },
+  { ref:"Anglican Sacraments", q:"Confirmation in the Anglican Church is typically administered by a:", opts:["Priest","Deacon","Bishop","Reader"], ans:2 },
+  { ref:"Anglican Sacraments", q:"In Anglican baptismal theology, baptism is administered with:", opts:["Oil only","Water","Milk and honey","Both water and oil"], ans:1 },
+  { ref:"Anglican Sacraments", q:"The five rites that Anglicanism recognises as sacramental but not dominical include Confirmation, Penance, Orders, Matrimony and:", opts:["Anointing of the Sick","Exorcism","Dedication","Intercession"], ans:0 },
+  { ref:"Anglican Scripture", q:"Which Bible translation was authorised for use in the Church of England in 1611?", opts:["Geneva Bible","Tyndale Bible","King James Version","New International Version"], ans:2 },
+  { ref:"Anglican Scripture", q:"Article 6 of the Thirty-Nine Articles states that Scripture contains all things necessary for ___.", opts:["Worship","Doctrine","Salvation","Ordination"], ans:2 },
+  { ref:"Nigerian Anglicanism", q:"The Church of Nigeria (Anglican Communion) was established as an autonomous province in:", opts:["1951","1979","1988","2000"], ans:1 },
+  { ref:"Nigerian Anglicanism", q:"The Primate of the Church of Nigeria (Anglican Communion) holds which title?", opts:["Archbishop of Lagos","Presiding Bishop","Primate and Archbishop","Metropolitan Bishop"], ans:2 },
+  { ref:"Nigerian Anglicanism", q:"LAGGS stands for Lagos Anglican Girls' Grammar School. Which diocese oversees most Lagos Anglican churches?", opts:["Diocese of Ondo","Diocese of Lagos","Diocese of Ibadan","Diocese of Benin"], ans:1 },
+  { ref:"Nigerian Anglicanism", q:"The patron saint of the Church of Nigeria is:", opts:["St. Peter","St. Andrew","St. Paul","St. Stephen"], ans:0 },
+  { ref:"Anglican Misc", q:"The traditional greeting used in many Anglican services, 'The Lord be with you', is responded with:", opts:["And also with you / And with your spirit","Amen","Thanks be to God","Alleluia"], ans:0 },
+  { ref:"Anglican Misc", q:"Which of these is the opening acclamation used at the start of many Anglican Communion services?", opts:["In the name of the Father","Blessed be God: Father, Son and Holy Spirit","The Lord is here","Alleluia, Christ is risen"], ans:1 },
+]
+};
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let currentUser = null;
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let currentCategory = 'all';
+
+// ── AUTH STATE ──
+onAuthStateChanged(auth, user => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('user-info').style.display = 'flex';
+    document.getElementById('display-name').textContent = user.displayName || user.email.split('@')[0];
+    showPage('page-home');
+  } else {
+    currentUser = null;
+    document.getElementById('user-info').style.display = 'none';
+    showPage('page-auth');
+  }
+});
+
+// ── AUTH FUNCTIONS ──
+window.doLogin = async () => {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('auth-error');
+  errEl.textContent = '';
+  try { await signInWithEmailAndPassword(auth, email, pass); }
+  catch(e) { errEl.textContent = friendlyError(e.code); }
+};
+
+window.doRegister = async () => {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const errEl = document.getElementById('auth-error');
+  errEl.textContent = '';
+  if (!name) { errEl.textContent = 'Please enter your full name.'; return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    await updateProfile(cred.user, { displayName: name });
+    await setDoc(doc(db, 'users', cred.user.uid), { name, email, createdAt: serverTimestamp() });
+  } catch(e) { errEl.textContent = friendlyError(e.code); }
+};
+
+window.doLogout = async () => { await signOut(auth); };
+document.getElementById('logout-btn').onclick = window.doLogout;
+
+// ── QUIZ FUNCTIONS ──
+const CAT_META = {
+  ot:  { label:'O.T. · Hosea 1–10', cls:'cat-ot',  total:10 },
+  nt:  { label:'N.T. · Romans 1–10', cls:'cat-nt', total:10 },
+  ang: { label:'Anglicanism',        cls:'cat-ang', total:10 },
+  all: { label:'Mixed Category',     cls:'cat-ot',  total:10 },
+};
+
+window.startQuiz = (cat) => {
+  currentCategory = cat;
+  const pool = cat === 'all'
+    ? [...QUESTIONS.ot, ...QUESTIONS.nt, ...QUESTIONS.ang]
+    : QUESTIONS[cat];
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  questions = shuffled.slice(0, 10);
+  currentQ = 0; score = 0;
+  showPage('page-quiz');
+  renderQuestion();
+};
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  const meta = CAT_META[currentCategory];
+  document.getElementById('q-counter').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('live-score').textContent = score;
+  document.getElementById('progress-fill').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+  const lbl = document.getElementById('cat-label-display');
+  lbl.textContent = meta.label;
+  lbl.className = `cat-label ${meta.cls}`;
+  document.getElementById('q-ref').textContent = q.ref;
+  document.getElementById('q-text').textContent = q.q;
+  const labels = ['A','B','C','D'];
+  document.getElementById('options').innerHTML = q.opts.map((opt, i) =>
+    `<button class="option-btn" onclick="selectAnswer(${i})"><span class="opt-label">${labels[i]}</span>${opt}</button>`
+  ).join('');
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none'; fb.className = 'feedback-box';
+  const nb = document.getElementById('btn-next');
+  nb.style.display = 'none';
+  nb.textContent = currentQ < questions.length - 1 ? 'NEXT QUESTION →' : 'SEE RESULTS →';
+}
+
+window.selectAnswer = (idx) => {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+  const fb = document.getElementById('feedback');
+  if (idx === q.ans) {
+    score++;
+    document.getElementById('live-score').textContent = score;
+    fb.className = 'feedback-box correct';
+    fb.textContent = '✓ Correct! Well done.';
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback-box wrong';
+    fb.textContent = `✗ The correct answer is: ${q.opts[q.ans]}`;
+  }
+  fb.style.display = 'block';
+  document.getElementById('btn-next').style.display = 'block';
+};
+
+window.nextQuestion = () => {
+  currentQ++;
+  currentQ >= questions.length ? finishQuiz() : renderQuestion();
+};
+
+async function finishQuiz() {
+  if (currentUser) {
+    try {
+      await addDoc(collection(db, 'scores'), {
+        uid: currentUser.uid,
+        name: currentUser.displayName || currentUser.email.split('@')[0],
+        score, total: questions.length,
+        category: currentCategory,
+        timestamp: serverTimestamp()
+      });
+    } catch(e) { console.error('Score save error:', e); }
+  }
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-total').textContent = `out of ${questions.length}`;
+  const pct = (score / questions.length) * 100;
+  let msg, sub;
+  if (pct === 100) { msg = '🌟 Perfect Score!'; sub = 'Outstanding! You know the Word deeply.' }
+  else if (pct >= 80) { msg = '🎉 Excellent Work!'; sub = 'You have a strong understanding.' }
+  else if (pct >= 60) { msg = '👍 Good Effort!'; sub = "Keep studying — you're growing!" }
+  else if (pct >= 40) { msg = '📖 Keep Studying'; sub = 'Spend more time and try again.' }
+  else { msg = '🙏 Don\'t Give Up!'; sub = 'Every expert was once a beginner!' }
+  document.getElementById('res-msg').textContent = msg;
+  document.getElementById('res-sub').textContent = sub;
+  document.getElementById('play-again-btn').onclick = () => startQuiz(currentCategory);
+  showPage('page-results');
+}
+
+// ── LEADERBOARD ──
+window.loadLeaderboard = async () => {
+  const el = document.getElementById('lb-list');
+  el.innerHTML = '<div class="spinner"></div>';
+  try {
+    const snap = await getDocs(query(collection(db, 'scores'), orderBy('score', 'desc'), limit(50)));
+    const seen = {};
+    const top = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if (!seen[data.uid]) { seen[data.uid] = true; top.push(data); }
+    });
+    const topTen = top.slice(0, 10);
+    if (!topTen.length) { el.innerHTML = '<p style="color:var(--muted);text-align:center">No scores yet. Be the first!</p>'; return; }
+    const medals = ['🥇','🥈','🥉'];
+    const catMap = { ot:'O.T.', nt:'N.T.', ang:'ANG', all:'Mixed' };
+    el.innerHTML = topTen.map((s, i) =>
+      `<div class="lb-row ${s.uid === currentUser?.uid ? 'me' : ''}">
+        <span class="lb-rank">${medals[i] || (i+1)}</span>
+        <div style="flex:1"><div class="lb-name">${s.name}</div><div style="font-size:0.7rem;color:var(--muted)">${catMap[s.category]||''}</div></div>
+        <span class="lb-score">${s.score}/${s.total}</span>
+      </div>`
+    ).join('');
+  } catch(e) { el.innerHTML = '<p style="color:var(--red)">Failed to load leaderboard.</p>'; }
+};
+
+// ── HISTORY ──
+window.loadHistory = async () => {
+  showPage('page-history');
+  const el = document.getElementById('history-list');
+  el.innerHTML = '<div class="spinner"></div>';
+  if (!currentUser) return;
+  try {
+    const snap = await getDocs(query(
+      collection(db, 'scores'), where('uid', '==', currentUser.uid),
+      orderBy('timestamp', 'desc'), limit(20)
+    ));
+    if (snap.empty) { el.innerHTML = '<p style="color:var(--muted);text-align:center">No attempts yet. Start a quiz!</p>'; return; }
+    const catMap = { ot:'O.T. · Hosea', nt:'N.T. · Romans', ang:'Anglicanism', all:'Mixed' };
+    el.innerHTML = snap.docs.map(d => {
+      const s = d.data();
+      const date = s.timestamp?.toDate().toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}) || 'Recently';
+      const pct = Math.round((s.score/s.total)*100);
+      return `<div class="lb-row">
+        <span style="font-size:1.2rem">${pct>=80?'🌟':pct>=60?'👍':'📖'}</span>
+        <div style="flex:1"><div class="lb-name">${catMap[s.category]||'Quiz'}</div><div style="font-size:0.72rem;color:var(--muted)">${date}</div></div>
+        <span class="lb-score">${s.score}/${s.total} (${pct}%)</span>
+      </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = '<p style="color:var(--red)">Could not load history.</p>'; }
+};
+
+// ── HELPERS ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+window.showPage = showPage;
+
+function friendlyError(code) {
+  const map = {
+    'auth/user-not-found':'No account found with this email.',
+    'auth/wrong-password':'Incorrect password.',
+    'auth/email-already-in-use':'This email is already registered.',
+    'auth/weak-password':'Password must be at least 6 characters.',
+    'auth/invalid-email':'Please enter a valid email address.',
+    'auth/invalid-credential':'Incorrect email or password.',
+  };
+  return map[code] || 'Something went wrong. Please try again.';
+}
+
+window.switchTab = (tab) => {
+  document.getElementById('form-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('form-register').style.display = tab==='register'?'block':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active',(i===0)===(tab==='login')));
+  document.getElementById('auth-error').textContent = '';
+};
+</script>
+</body>
+</html>
